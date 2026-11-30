@@ -1,0 +1,46 @@
+name: lab6
+
+services:
+  java:
+    build: ./backend-java
+    environment:
+      DB_URL: jdbc:sqlite:/data/students.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in lab6/.env}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?Set INTERNAL_SECRET in lab6/.env}
+      NODE_URL: http://node:3001
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    volumes:
+      - lab6-students:/data
+
+  node:
+    build: ./backend-node
+    environment:
+      JAVA_URL: http://java:8080
+      NODE_DATA_DIR: /data
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?Set INTERNAL_SECRET in lab6/.env}
+      WS_ORIGINS: ${WS_ORIGINS:-http://localhost:8081,http://127.0.0.1:8081}
+    volumes:
+      - lab6-realtime:/data
+
+  nuxt:
+    build: ./frontend-vue
+    environment:
+      NUXT_JAVA_BASE: http://java:8080
+
+  nginx:
+    image: nginx:stable-alpine
+    depends_on:
+      - java
+      - node
+      - nuxt
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8081}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  lab6-students:
+  lab6-realtime:

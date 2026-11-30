@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+backend-node/data/
+node_modules/
+.nuxt/
+.output/
+.data/
+target/
+__pycache__/
