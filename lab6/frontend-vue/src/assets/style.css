@@ -43,6 +43,19 @@ button {
     font-family: inherit;
     font-size: 1em;
 }
+.button-link {
+    padding: 8px 16px;
+    background-color: #0066ff;
+    color: #f8f8f8;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 2px solid #0049b6;
+    margin: 0.5em;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    font-family: inherit;
+    font-size: 1em;
+}
 
 button:hover {
     background-color: #247bff;
@@ -293,8 +306,7 @@ label {
     height: auto;
 }
 
-.session-bar button,
-.btn-add button {
+.session-bar button {
     padding: 6px 12px;
     font-size: 0.9em;
     margin: 0;
@@ -302,18 +314,6 @@ label {
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-/* ===== КНОПКА ДОБАВЛЕНИЯ СТУДЕНТА ===== */
-.btn-add {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 15px;
-    padding: 0;
-}
-
-.btn-add button {
-    margin: 0;
 }
 
 /* ===== ФОРМЫ ===== */
@@ -416,14 +416,6 @@ form button {
         align-items: stretch;
     }
 
-    .btn-add {
-        justify-content: stretch;
-    }
-
-    .btn-add button {
-        width: 100%;
-    }
-
     .auth-page,
     #reg-screen {
         padding: 20px;
@@ -498,4 +490,60 @@ form button {
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
+}
+
+
+
+.csv-controls {
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+}
+.student-actions,
+.csv-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem .75rem;
+}
+.student-actions {
+    margin-bottom: .5rem;
+}
+.student-actions a,
+.csv-controls button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: .9rem;
+}
+.student-actions a {
+    border: 2px solid #0049b6;
+    border-radius: 8px;
+    background: #0066ff;
+    color: #f8f8f8;
+    font-weight: 600;
+    text-decoration: none;
+}
+.student-actions a:hover {
+    background: #247bff;
+}
+.csv-form {
+    max-width: none;
+    margin: 0;
+    padding: .5rem .75rem;
+    border-color: #c8d3df;
+    background: #f8f8f8;
+    box-shadow: none;
+}
+.csv-form input[type="file"] {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+.priority-option {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
 }

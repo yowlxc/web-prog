@@ -1,14 +1,18 @@
 <template>
     <section class="students-page">
-        <NuxtLink to="/home">К списку студентов</NuxtLink>
+        <NuxtLink to="/home" class="button-link">К списку студентов</NuxtLink>
         <h2>Журнал действий</h2>
-        <p v-if="loading" role="status">Загрузка журнала…</p>
-        <div v-else-if="error">
+        <div v-if="!loading && error">
             <ErrorMessage :error-message="error" />
             <button @click="load(index)">Повторить</button>
         </div>
-        <p v-else-if="!items.length">Действий пока нет.</p>
-        <div v-else class="table-wrapper">
+        <p v-else-if="!loading && !items.length">Действий пока нет.</p>
+        <div
+            v-else
+            class="table-wrapper"
+            :aria-label="loading ? 'Загрузка журнала' : undefined"
+            :aria-busy="loading"
+        >
             <table>
                 <thead>
                     <tr>
@@ -19,7 +23,14 @@
                         <th>Описание</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody v-if="loading">
+                    <tr v-for="row in 8" :key="row" aria-hidden="true">
+                        <td v-for="column in 5" :key="column">
+                            <span class="skeleton-cell"></span>
+                        </td>
+                    </tr>
+                </tbody>
+                <tbody v-else>
                     <tr v-for="event in items" :key="event.eventId">
                         <td>{{ formatTime(event.occurredAt) }}</td>
                         <td>{{ event.adminName || event.adminId }}</td>

@@ -5,10 +5,6 @@
             <button @click="navigateTo('/profile')">Профиль</button>
         </div>
 
-       <div class="btn-add" v-if="isMounted && isAdmin">
-            <button @click="navigateTo('/students/new')">+ Добавить студента</button>
-        </div>
-
         <CsvControls v-if="isMounted && isAdmin" />
 
         <div class="students-content">
@@ -79,7 +75,7 @@
                 </div>
 
                 <StudentTable 
-                    v-if="!isLoading && !errorMessage"
+                    v-if="hasLoadedStudents"
                     :students="students"
                     :is-admin="isAdmin"
                     :deleting-isu="deletingIsu"
@@ -116,6 +112,7 @@ const initial = await useAsyncData('home-students', () => serverFetch
     : getStudents({ page: 0, size: 1000, sortBy: 'isu', sortDir: 'asc' }))
 
 const students = ref(initial.data.value || [])
+const hasLoadedStudents = ref(Array.isArray(initial.data.value))
 const isLoading = ref(false)
 const errorMessage = ref(initial.error.value ? 'Не удалось загрузить список студентов.' : '')
 const deletingIsu = ref(null)
@@ -125,24 +122,19 @@ const sortBy = ref('isu')
 const sortDir = ref('asc')
 const activeFilters = ref({})
 
-let isFirstLoad = true 
-
 const search = createStudentSearch(
     () => {
-        if (isFirstLoad) {
-            isLoading.value = true
-        }
+        isLoading.value = !hasLoadedStudents.value
         errorMessage.value = ''
     },
     data => {
         students.value = data
+        hasLoadedStudents.value = true
         isLoading.value = false
-        isFirstLoad = false
     },
     error => {
         errorMessage.value = error.message
         isLoading.value = false
-        isFirstLoad = false
         if (!authStore.isAuthenticated) navigateTo('/login')
     }
 )

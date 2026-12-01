@@ -1,27 +1,23 @@
 <template>
-    <section class="csv-controls" aria-label="Обмен данными студентов">
+    <section class="csv-controls" aria-label="Управление студентами">
+        <div class="student-actions">
+            <NuxtLink to="/students/new">+ Добавить студента</NuxtLink>
+            <NuxtLink to="/audit">Журнал действий</NuxtLink>
+            <button type="button" title="Экспортировать всех студентов" :disabled="exporting" @click="exportFile">
+                Экспорт CSV
+            </button>
+        </div>
+
         <form class="csv-form" @submit.prevent="importFile">
-            <label>
-                CSV-файл
-                <input type="file" accept=".csv,text/csv" :disabled="busy || applying" @change="pickFile">
-            </label>
-            <div class="priority-option">
-                <label>
-                    <input v-model="priority" type="checkbox" :disabled="busy || resumable"
-                           aria-describedby="priority-help">
-                    Приоритетная загрузка?
-                </label>
-                <small id="priority-help">Обновлять существующих студентов по ИСУ</small>
-            </div>
+            <input type="file" accept=".csv,text/csv" aria-label="CSV-файл" :disabled="busy || applying" @change="pickFile">
             <button type="submit" :disabled="busy || !file || applying">Импорт CSV</button>
+            <label class="priority-option">
+                <input v-model="priority" type="checkbox" :disabled="busy || resumable">
+                Приоритетная загрузка?
+            </label>
             <button v-if="applying && !busy" type="button" @click="resumeImport">Продолжить импорт</button>
             <button v-if="resumable && !busy" type="button" @click="resetJob">Начать новое задание</button>
         </form>
-        <div class="csv-actions">
-            <button :disabled="exporting" @click="exportFile">Экспорт CSV</button>
-            <small>Все студенты</small>
-            <NuxtLink to="/audit">Журнал действий</NuxtLink>
-        </div>
 
         <div aria-live="polite">
             <p v-if="stage" role="status">{{ stage }}</p>
@@ -173,22 +169,4 @@ onUnmounted(() => unsubscribe?.())
 </script>
 
 <style scoped>
-.csv-controls {
-    margin: 0 0 1.25rem;
-    padding: 1rem;
-    border: 1px solid #c8d3df;
-    border-radius: .5rem;
-    background: #f4f8fc;
-    overflow-wrap: anywhere;
-}
-.csv-form, .csv-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .75rem 1rem;
-}
-.csv-actions { margin-top: .75rem; }
-.priority-option small { display: block; }
-.csv-controls input[type="file"] { display: block; max-width: 100%; }
-.csv-controls input[type="checkbox"] { width: auto; }
 </style>

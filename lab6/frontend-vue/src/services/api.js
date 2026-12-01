@@ -74,6 +74,7 @@ export async function getStudents(params, signal) {
 
     const version = cacheVersion
     const data = await fetchStudents(params, signal)
+    if (!Array.isArray(data)) throw new Error('Сервер вернул некорректный список студентов.')
     if (version === cacheVersion && !signal?.aborted) studentsCache.set(key, { data, time: Date.now() })
     return data
 }
