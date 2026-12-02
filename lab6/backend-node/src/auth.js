@@ -10,8 +10,10 @@ export async function requireAdmin(java, token) {
         throw new HttpError(401, 'Требуется авторизация')
     }
     const identity = await java.identify(token)
+    
     if (identity.role !== 'ADMIN') throw new HttpError(403, 'Требуется роль ADMIN')
     const expiry = Date.parse(identity.expiresAt)
+
     if (!Number.isFinite(expiry) || expiry <= Date.now()) throw new HttpError(401, 'Сессия истекла')
     return { id: identity.id, expiry }
 }

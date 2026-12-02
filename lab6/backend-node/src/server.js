@@ -9,13 +9,16 @@ import { createJavaClient } from './javaClient.js'
 import { createJobs } from './jobs.js'
 import { attachWebSocket } from './websocket.js'
 
+
 const jobId = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
 const importPath = new RegExp('^/api/csv/imports/(' + jobId + ')(/file|/retry)?$')
 const exportPath = new RegExp('^/api/csv/exports/(' + jobId + ')/file$')
 
 export function createApp(config, java = createJavaClient(config.javaUrl)) {
+
     const db = openStorage(config.dataDir)
     const audit = createAudit(db)
+    
     const server = createServer({ requestTimeout: 120_000 }, (request, response) => {
         void route(request, response).catch(error => {
             if (response.destroyed) return
@@ -30,13 +33,16 @@ export function createApp(config, java = createJavaClient(config.javaUrl)) {
             if (!request.complete && !request.destroyed) request.resume()
         })
     })
+
     const ws = attachWebSocket(server, java, config.origins)
     const jobs = createJobs(db, java, ws.job)
+    
     server.once('close', () => db.close())
 
     async function route(request, response) {
         const { pathname, searchParams } = new URL(request.url, 'http://realtime')
         const method = request.method
+
         if (pathname === '/internal/events' && method === 'POST') {
             await receiveEvent(request, config.internalSecret, audit, ws.student)
             response.writeHead(204).end()
@@ -48,6 +54,7 @@ export function createApp(config, java = createJavaClient(config.javaUrl)) {
 
         const token = bearer(request)
         const { id: owner } = await requireAdmin(java, token)
+
         if (pathname === '/api/audit' && method === 'GET') {
             const raw = searchParams.get('before')
             const before = raw === null ? undefined : Number(raw)
@@ -56,15 +63,22 @@ export function createApp(config, java = createJavaClient(config.javaUrl)) {
             }
             return sendJson(response, 200, audit.page(before))
         }
+
         if (pathname === '/api/csv/imports' && method === 'POST') {
             const body = await readJson(request)
             if (typeof body?.priority !== 'boolean') throw new HttpError(400, 'Не указан режим импорта')
-            return sendJson(response, 201, await jobs.start(owner, token, body.priority))
+            return sendJson(
+                response, 
+                201, 
+                await jobs.start(owner, token, body.priority)
+            )
         }
+
         if (pathname === '/api/csv/exports' && method === 'POST') {
             return sendJson(response, 201, jobs.startExport(owner))
         }
         const job = importPath.exec(pathname)
+        
         if (job) {
             const [, id, action] = job
             if (method === 'GET' && !action) return sendJson(response, 200, jobs.status(id, owner))

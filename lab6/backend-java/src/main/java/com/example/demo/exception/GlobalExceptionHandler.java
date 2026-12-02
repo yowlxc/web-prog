@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.validation.FieldError;
+
+import java.nio.file.AccessDeniedException;
 import java.util.LinkedHashMap;
 
 import java.util.Map;
@@ -43,6 +45,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateEmailException.class)
     public ResponseEntity<Map<String, String>> handleDuplicateEmailException(
         DuplicateEmailException error
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("message", error.getMessage()));
+    }
+
+    @ExceptionHandler(DuplicateNameException.class)
+    public ResponseEntity<Map<String, String>> handleDuplicateNameException(
+        DuplicateNameException error
     ) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)

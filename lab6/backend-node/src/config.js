@@ -5,6 +5,7 @@ export function readConfig(env = process.env) {
     if (!env.INTERNAL_SECRET || env.INTERNAL_SECRET.length < 32) {
         throw new Error('INTERNAL_SECRET должен быть не короче 32 символов')
     }
+
     const origins = new Set((env.WS_ORIGINS || 'http://localhost:8081,http://127.0.0.1:8081')
         .split(',').map(origin => origin.trim()).filter(Boolean))
     for (const origin of origins) {

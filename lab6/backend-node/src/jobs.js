@@ -4,10 +4,12 @@ import { maxUploadBytes } from './config.js'
 import { HttpError } from './http.js'
 
 export function createJobs(db, java, notify) {
+
     const find = db.prepare('SELECT * FROM imports WHERE id=? AND owner=?')
     const update = db.prepare('UPDATE imports SET status=?, rows=?, result=?, message=? WHERE id=?')
     const active = new Map()
     const activeExports = new Set()
+
     db.exec("UPDATE imports SET status='created' WHERE status='uploading'; UPDATE exports SET status='created' WHERE status='downloading'")
 
     function owned(id, owner) {
@@ -22,11 +24,18 @@ export function createJobs(db, java, notify) {
     }
 
     function change(row, status, { rows = null, result = null, message = null } = {}) {
+
         update.run(status, rows, result && JSON.stringify(result), message, row.id)
-        const state = view({ ...row, status, result: result && JSON.stringify(result), message })
+        const state = view({
+                ...row,
+                status, 
+                result: result && JSON.stringify(result), 
+                message 
+            })
         const type = result ? 'import.completed'
             : ['rejected', 'error'].includes(status) ? 'import.failed' : 'import.progress'
         notify(row.owner, type, state)
+
         return state
     }
 
@@ -120,9 +129,11 @@ export function createJobs(db, java, notify) {
 
         async download(id, owner, token, destination) {
             const job = db.prepare('SELECT * FROM exports WHERE id=? AND owner=?').get(id, owner)
+
             if (!job) throw new HttpError(404, 'Задание не найдено')
             if (activeExports.has(id)) throw new HttpError(409, 'Экспорт уже выполняется')
             activeExports.add(id)
+        
             const mark = db.prepare('UPDATE exports SET status=? WHERE id=?')
             try {
                 mark.run('downloading', id)
